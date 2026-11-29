@@ -33,7 +33,7 @@ const state = provider<PosteState>(POSTE_PROVIDER, {
 			...sample(100),
 			windows: [
 				{ label: "5h", used: 44 },
-				{ label: "wk", used: 58 },
+				{ label: "wk", used: 58, forecast: { fullAt: Date.now() + 36 * 3_600_000, beforeReset: true } },
 			],
 		},
 		{ name: "Codex", windows: [{ label: "30d", used: 2 }], ...sample(3) },

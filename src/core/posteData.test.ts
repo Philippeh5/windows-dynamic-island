@@ -35,6 +35,17 @@ describe("poste data", () => {
 		expect(calendar?.calendars[0].key).toBe("poste");
 	});
 
+	test("a limit says when it runs out only if that comes before its reset", () => {
+		const soon = Date.now() + 3_600_000;
+		const windows = [
+			{ label: "5h", used: 80, forecast: { fullAt: soon, beforeReset: true } },
+			{ label: "wk", used: 40, forecast: { fullAt: soon, beforeReset: false } },
+			{ label: "30d", used: 90, forecast: { fullAt: Date.now() - 1000, beforeReset: true } },
+		];
+		const limits = posteLimits({ ...poste, quotas: [{ name: "Claude", windows }] }, "claude");
+		expect(limits.map((l) => l.fullAt)).toEqual([soon, undefined, undefined]);
+	});
+
 	test("tokens of the post add up with the local ones, day by day", () => {
 		const tokens = { input: 1, output: 2, cacheRead: 3, cacheWrite: 4, messages: 1 };
 		const day = (date: string, n: number) => ({ date, tokens: n, responses: 1 });

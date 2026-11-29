@@ -69,6 +69,8 @@ export interface UsageLimit {
 	usedPct: number;
 	/** Unix ms. */
 	resetsAt?: number | null;
+	/** Unix ms — estimated moment the limit runs out, only when that comes before the reset. */
+	fullAt?: number;
 }
 
 export interface TokenUsage {

@@ -412,6 +412,7 @@
       sevenDay: "周周期 · 7天",
       // {time}: 例如 "2h 14m"
       resetsIn: "{time} 后重置",
+      fullIn: "按当前速度 {time} 后用完",
     },
     setup: {
       busy: "正在启用…",

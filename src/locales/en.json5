@@ -416,6 +416,7 @@
       sevenDay: "Week · 7d",
       // {time}: e.g. "2h 14m"
       resetsIn: "resets in {time}",
+      fullIn: "full in {time} at this pace",
     },
     setup: {
       busy: "Enabling…",

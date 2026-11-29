@@ -17,6 +17,8 @@ export function posteLimits(poste: PosteState | undefined, agent: string): Usage
 			usedPct: w.used,
 			// A date in the past (some providers send 1970) says nothing.
 			resetsAt: resets > Date.now() ? resets : null,
+			// Worth saying only if it is still ahead and the reset does not come first.
+			fullAt: w.forecast?.beforeReset && w.forecast.fullAt > Date.now() ? w.forecast.fullAt : undefined,
 		};
 	});
 }

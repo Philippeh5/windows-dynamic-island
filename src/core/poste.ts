@@ -9,7 +9,13 @@ export const POSTE_PROVIDER = "poste";
 
 export interface PosteQuota {
 	name: string;
-	windows: { label: string; used: number; resetsAt?: string | null }[];
+	windows: {
+		label: string;
+		used: number;
+		resetsAt?: string | null;
+		/** The post's estimate of when the window runs out at the recent pace (Unix ms). */
+		forecast?: { fullAt: number; beforeReset: boolean };
+	}[];
 	/** Tokens this agent used on the post's machine. */
 	tokensToday?: TokenUsage;
 	usage?: UsageHistory;

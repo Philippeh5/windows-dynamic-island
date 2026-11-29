@@ -277,6 +277,7 @@ export type MessageKey =
 	| "agents.limit.fiveHour"
 	| "agents.limit.sevenDay"
 	| "agents.limit.resetsIn"
+	| "agents.limit.fullIn"
 	| "agents.setup.busy"
 	| "agents.setup.failed"
 	| "github.title"

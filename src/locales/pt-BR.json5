@@ -391,6 +391,7 @@
       fiveHour: "Sessão · 5h",
       sevenDay: "Semana · 7d",
       resetsIn: "reseta em {time}",
+      fullIn: "esgota em {time} neste ritmo",
     },
     setup: {
       busy: "Ativando…",

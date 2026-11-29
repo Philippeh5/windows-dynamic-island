@@ -31,6 +31,11 @@ export function LimitBar({ limit, color, now }: { limit: UsageLimit; color: stri
 					{t("agents.limit.resetsIn", { time: formatIn(t, limit.resetsAt, now) })}
 				</span>
 			)}
+			{limit.fullAt && limit.fullAt > now && (
+				<span className="mt-1 block text-[11px] text-[#ffbd2e]">
+					{t("agents.limit.fullIn", { time: formatIn(t, limit.fullAt, now) })}
+				</span>
+			)}
 		</div>
 	);
 }
