@@ -27,11 +27,22 @@ jobs:
         with:
           workspaces: src-tauri -> target
       - run: bun install --frozen-lockfile
-      - name: Build installer
-        run: bun run app:build:local --bundles nsis
-      - name: Test
+      # The checks AGENTS.md asks for: nothing that fails them reaches the installer (and the PC).
+      - name: Lint frontend
+        run: bun run lint
+      - name: Test frontend
+        run: bun test
+      # Also produces `dist/`, which `tauri::generate_context!` embeds.
+      - name: Build frontend
+        run: bun run build
+      - name: Clippy
+        working-directory: src-tauri
+        run: cargo clippy -- -D warnings
+      - name: Test backend
         working-directory: src-tauri
         run: cargo test --lib
+      - name: Build installer
+        run: bun run app:build:local --bundles nsis
       - uses: actions/upload-artifact@v4
         with:
           name: installeur
