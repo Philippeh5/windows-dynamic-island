@@ -20,6 +20,9 @@ const INTERVAL: Duration = Duration::from_secs(6 * 60 * 60);
 #[derive(Default)]
 pub struct Pending(Mutex<Option<(Update, Vec<u8>)>>);
 
+// This fork never updates itself (an upstream release would replace it): `spawn`
+// is kept, uncalled, so upstream changes still merge.
+#[allow(dead_code)]
 pub fn spawn(app: AppHandle) {
     if cfg!(debug_assertions) {
         return; // dev builds would "update" into the released app
