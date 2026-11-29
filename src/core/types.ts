@@ -44,6 +44,8 @@ export interface ModuleView {
 	 * seconds, e.g. a new notification. `undefined` never does.
 	 */
 	activityKey?: string;
+	/** How long that news stays in the closed island (default `NEWS_DURATION`). */
+	activityMs?: number;
 	/**
 	 * Left out of the tab bar (e.g. an empty shelf). It can still own the
 	 * compact island, peek, or be opened by `expand(id)`.

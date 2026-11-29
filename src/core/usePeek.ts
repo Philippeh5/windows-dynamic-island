@@ -21,10 +21,10 @@ export function usePeek(entries: ModuleEntry[]) {
 
 	const [newsId, setNewsId] = useState<string | null>(null);
 	const newsTimer = useRef<number | undefined>(undefined);
-	const announce = useCallback((moduleId: string) => {
+	const announce = useCallback((moduleId: string, ms = NEWS_DURATION) => {
 		setNewsId(moduleId);
 		window.clearTimeout(newsTimer.current);
-		newsTimer.current = window.setTimeout(() => setNewsId(null), NEWS_DURATION);
+		newsTimer.current = window.setTimeout(() => setNewsId(null), ms);
 	}, []);
 
 	/** The island was opened or closed on purpose: nothing temporary stays. */
@@ -51,7 +51,7 @@ export function usePeek(entries: ModuleEntry[]) {
 			const seen = lastKeys.current.has(module.id);
 			const prev = lastKeys.current.get(module.id);
 			lastKeys.current.set(module.id, view.activityKey);
-			if (seen && view.activityKey && view.activityKey !== prev) announce(module.id);
+			if (seen && view.activityKey && view.activityKey !== prev) announce(module.id, view.activityMs);
 		}
 	}, [keySignature]);
 
