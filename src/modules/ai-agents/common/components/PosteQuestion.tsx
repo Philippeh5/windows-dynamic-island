@@ -1,10 +1,17 @@
 import { useState, useSyncExternalStore } from "react";
-import { command, providerAction } from "../../../../core/bridge";
+import { command, providerAction, useProvider } from "../../../../core/bridge";
 import { cn } from "../../../../core/cn";
 import { useT } from "../../../../core/i18n";
 import { useIsland } from "../../../../core/island";
-import { POSTE_PROVIDER, type PosteApproval, type PosteQuestion as Question } from "../../../../core/poste";
+import {
+	POSTE_PROVIDER,
+	type PosteApproval,
+	type PosteState,
+	type PosteQuestion as Question,
+} from "../../../../core/poste";
+import { posteOffline } from "../../../../core/posteData";
 import { buildAnswers } from "./answers";
+import { PosteOffline } from "./PosteOffline";
 
 const button = "h-8 rounded-xl px-3.5 text-[12.5px] font-[650] disabled:opacity-35";
 const card =
@@ -17,6 +24,7 @@ const card =
  */
 export function PosteQuestion({ item, more }: { item: PosteApproval; more: number }) {
 	const t = useT();
+	const offline = posteOffline(useProvider<PosteState>(POSTE_PROVIDER));
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState("");
 	const [sent, setSent] = useState(false);
@@ -41,12 +49,13 @@ export function PosteQuestion({ item, more }: { item: PosteApproval; more: numbe
 				<span className="min-w-0 flex-1 truncate text-[12px] font-[650] text-text-dim">{item.title}</span>
 				{more > 0 && <span className="text-[11px] font-bold text-[#ff9f0a]">+{more}</span>}
 			</div>
+			{offline && <PosteOffline />}
 			{sent ? (
 				<p className="py-1 text-[13px] font-semibold">{t("agents.poste.sent")}</p>
 			) : item.questions.length > 0 ? (
-				<Steps id={item.id} questions={item.questions} busy={busy} onSend={(answers) => send({ answers })} />
+				<Steps id={item.id} questions={item.questions} busy={busy || offline} onSend={(answers) => send({ answers })} />
 			) : (
-				<Permission item={item} busy={busy} onDecide={send} />
+				<Permission item={item} busy={busy || offline} onDecide={send} />
 			)}
 			{error && <span className="text-[11px] text-[#ff453a]">{error}</span>}
 		</div>

@@ -235,6 +235,7 @@ export type MessageKey =
 	| "agents.poste.message"
 	| "agents.poste.sent"
 	| "agents.poste.asks"
+	| "agents.poste.offline"
 	| "agents.sessionCount"
 	| "agents.title"
 	| "agents.approveInIsland.label"

@@ -331,6 +331,7 @@
       message: "Mensagem para a sessão…",
       sent: "Enviado",
       asks: "Um agente pergunta",
+      offline: "Posto inacessível: exibindo o último estado conhecido",
     },
     sessionCount: "{n} em andamento",
     title: "AI Agents",

@@ -6,7 +6,9 @@ import { cn } from "../../../../core/cn";
 import { useT } from "../../../../core/i18n";
 import { useIsland } from "../../../../core/island";
 import { POSTE_PROVIDER, type PosteSession, type PosteState } from "../../../../core/poste";
+import { posteOffline } from "../../../../core/posteData";
 import { NewSession } from "./NewSession";
+import { PosteOffline } from "./PosteOffline";
 import { SessionThread } from "./SessionThread";
 
 const DOT: Record<string, string> = { active: "bg-[#30d158]", waiting: "bg-[#ff9f0a]", error: "bg-[#ff453a]" };
@@ -18,6 +20,7 @@ export function PosteSessions({ poste }: { poste: PosteState }) {
 	const [adding, setAdding] = useState(false);
 	const sessions = poste.sessions ?? [];
 	const chosen = sessions.find((s) => s.id === open);
+	const offline = posteOffline(poste);
 
 	return (
 		<div className="flex min-w-0 flex-col gap-1" onClick={(e) => e.stopPropagation()}>
@@ -37,6 +40,7 @@ export function PosteSessions({ poste }: { poste: PosteState }) {
 					<PlusIcon size={14} />
 				</button>
 			</div>
+			{offline && <PosteOffline />}
 			{adding && <NewSession poste={poste} onDone={() => setAdding(false)} />}
 			{sessions.length === 0 && <span className="px-2 text-[12px] text-text-faint">{t("agents.poste.none")}</span>}
 			<ul className="flex list-none flex-col gap-0.5">
@@ -59,7 +63,7 @@ export function PosteSessions({ poste }: { poste: PosteState }) {
 								{s.status}
 							</span>
 						</button>
-						{chosen && s.id === open && <SessionDetail session={chosen} />}
+						{chosen && s.id === open && <SessionDetail session={chosen} offline={offline} />}
 					</li>
 				))}
 			</ul>
@@ -67,7 +71,7 @@ export function PosteSessions({ poste }: { poste: PosteState }) {
 	);
 }
 
-function SessionDetail({ session }: { session: PosteSession }) {
+function SessionDetail({ session, offline }: { session: PosteSession; offline: boolean }) {
 	const t = useT();
 	const { keepOpen } = useIsland();
 	const [lines, setLines] = useState<string[] | null>(null);
@@ -101,7 +105,7 @@ function SessionDetail({ session }: { session: PosteSession }) {
 	}, [lines]);
 
 	const send = async () => {
-		if (!text.trim() || busy) return;
+		if (!text.trim() || busy || offline) return;
 		setBusy(true);
 		setNote("");
 		try {
@@ -154,7 +158,7 @@ function SessionDetail({ session }: { session: PosteSession }) {
 				<button
 					type="button"
 					className="rounded-lg bg-white/12 px-3 text-[12px] font-[650] disabled:opacity-40"
-					disabled={busy || !text.trim()}
+					disabled={busy || offline || !text.trim()}
 					onClick={send}
 				>
 					{t("agents.poste.send")}

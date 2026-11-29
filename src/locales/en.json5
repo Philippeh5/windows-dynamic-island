@@ -349,6 +349,7 @@
       message: "Message to this session…",
       sent: "Sent",
       asks: "An agent asks",
+      offline: "Post unreachable: showing the last known state",
     },
     sessionCount: "{n} running",
     title: "AI Agents",

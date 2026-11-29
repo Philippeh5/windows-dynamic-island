@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { PosteState } from "./poste";
-import { posteLimits, posteNotifications, withPosteAgent, withPosteEvents } from "./posteData";
+import { posteLimits, posteNotifications, posteOffline, withPosteAgent, withPosteEvents } from "./posteData";
 
 const poste: PosteState = {
 	configured: true,
@@ -74,5 +74,14 @@ describe("poste data", () => {
 			{ id: "3", at: "2026-11-28T10:00:00Z", text: "Fini" },
 		];
 		expect(posteNotifications({ ...poste, announces }, 0, 0).map((n) => n.title)).toEqual(["Fini"]);
+	});
+});
+
+describe("a post out of reach", () => {
+	test("is told apart from a post that is not set up, or not read yet", () => {
+		expect(posteOffline({ ...poste, connected: false })).toBe(true);
+		expect(posteOffline(poste)).toBe(false);
+		expect(posteOffline({ ...poste, configured: false, connected: false })).toBe(false);
+		expect(posteOffline(undefined)).toBe(false);
 	});
 });

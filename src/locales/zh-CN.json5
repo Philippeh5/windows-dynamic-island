@@ -345,6 +345,7 @@
       message: "发送给该会话…",
       sent: "已发送",
       asks: "代理提问",
+      offline: "无法连接控制台：显示的是最后一次读取的状态",
     },
     sessionCount: "{n} 个进行中",
     title: "AI 智能体",

@@ -63,6 +63,9 @@ function addUsage(remote: UsageHistory, local: UsageHistory | undefined): UsageH
 	};
 }
 
+/** The post stopped answering: what the island still shows is its last known state. */
+export const posteOffline = (poste: PosteState | undefined) => !!poste?.configured && !poste.connected;
+
 const SOURCES: Record<string, string> = { poste: "Poste", workflow: "Workflow", agent: "Hermès" };
 
 /** Announcements as notifications (negative ids: not Windows ones), newest first. */

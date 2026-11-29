@@ -3,6 +3,7 @@ import { button, field } from "../../../../components/ui/post";
 import { cn } from "../../../../core/cn";
 import { useT } from "../../../../core/i18n";
 import type { PosteState } from "../../../../core/poste";
+import { posteOffline } from "../../../../core/posteData";
 import { setSetting, useSetting } from "../../../../core/settings";
 import { usePosteAction } from "../../../../core/usePostePage";
 import { newSessionSettings } from "../../settings";
@@ -14,6 +15,7 @@ export function NewSession({ poste, onDone }: { poste: PosteState; onDone: () =>
 	const lastProject = useSetting(newSessionSettings.project);
 	const lastTool = useSetting(newSessionSettings.tool);
 	const [started, setStarted] = useState(false);
+	const offline = posteOffline(poste);
 	const projects = poste.projects ?? [];
 	const providers = poste.providers ?? [];
 	// The last choice, as long as the post still offers it.
@@ -21,7 +23,7 @@ export function NewSession({ poste, onDone }: { poste: PosteState; onDone: () =>
 	const tool = providers.find((p) => p.id === lastTool) ?? providers[0];
 
 	const launch = async () => {
-		if (!project || !tool || busy) return;
+		if (!project || !tool || busy || offline) return;
 		if (!(await run("launch", "launch", { project: project.dir, tool: tool.id }))) return;
 		setStarted(true);
 		window.setTimeout(onDone, 2500);
@@ -55,7 +57,7 @@ export function NewSession({ poste, onDone }: { poste: PosteState; onDone: () =>
 						</option>
 					))}
 				</select>
-				<button type="button" className={button} disabled={!project || !tool || !!busy} onClick={launch}>
+				<button type="button" className={button} disabled={!project || !tool || !!busy || offline} onClick={launch}>
 					{t(busy ? "agents.poste.launching" : "agents.poste.launch")}
 				</button>
 			</div>

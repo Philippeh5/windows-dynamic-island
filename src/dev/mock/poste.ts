@@ -191,6 +191,12 @@ export const poste = defineMock({
 	start: () => state.publish(),
 	controls: [
 		{
+			kind: "toggle",
+			label: "Post reachable",
+			value: () => state.get().connected,
+			set: (connected) => state.set((s) => ({ ...s, connected })),
+		},
+		{
 			kind: "button",
 			label: "New question",
 			run: () =>
