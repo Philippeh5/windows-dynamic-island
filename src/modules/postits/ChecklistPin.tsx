@@ -6,15 +6,16 @@ import { cn } from "../../core/cn";
 import { useT } from "../../core/i18n";
 import { POSTE_PROVIDER, type PosteSession, type PosteState } from "../../core/poste";
 import { usePosteAction, usePostePage } from "../../core/usePostePage";
+import { setBeside, useBeside } from "./beside";
 import { noteLines } from "./checklist";
 import { NoteText } from "./NoteText";
 import type { Postits } from "./PostitsPanel";
-import { aboutNote, currentChecklist, type Postit } from "./recent";
+import { aboutNote, besideNotes, type Postit } from "./recent";
 
 const LEAVE_MS = 350;
 const CARD = 320;
-const PINNED_KEY = "island.checklist.pinned";
-const HIDDEN_KEY = "island.checklist.hidden";
+/** The notes whose card stays open. */
+const KEPT_KEY = "island.notes.kept";
 
 const stored = <T,>(key: string, fallback: T): T => {
 	try {
@@ -32,7 +33,13 @@ const stored = <T,>(key: string, fallback: T): T => {
 export function ChecklistPin(props: PinProps) {
 	const poste = useProvider<PosteState>(POSTE_PROVIDER);
 	if (!poste?.configured) return null;
-	return <Pin poste={poste} {...props} />;
+	return <Pins poste={poste} {...props} />;
+}
+
+interface Shown {
+	note: Postit;
+	poste: PosteState;
+	refresh: () => void;
 }
 
 interface PinProps {
@@ -42,11 +49,22 @@ interface PinProps {
 	onHover: (on: boolean) => void;
 }
 
-function Pin({ poste, size, upward, onHover }: PinProps & { poste: PosteState }) {
-	const t = useT();
+/** One round button per note beside the island, in a row. */
+function Pins(props: PinProps & { poste: PosteState }) {
 	const { data, refresh } = usePostePage<Postits>("postits", 10_000);
-	const [pinned, setPinned] = useState(() => stored(PINNED_KEY, false));
-	const [hidden, setHidden] = useState(() => stored<Record<string, number>>(HIDDEN_KEY, {}));
+	const chosen = useBeside();
+	return (
+		<div className="flex gap-2">
+			{besideNotes(data?.postits ?? [], Date.now(), chosen).map((note) => (
+				<Pin key={note.path} note={note} refresh={refresh} {...props} />
+			))}
+		</div>
+	);
+}
+
+function Pin({ note, refresh, poste, size, upward, onHover }: PinProps & Shown) {
+	const t = useT();
+	const [kept, setKept] = useState(() => stored<string[]>(KEPT_KEY, []).includes(note.path));
 	const [over, setOver] = useState(false);
 	const timer = useRef<number | undefined>(undefined);
 	useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -57,8 +75,6 @@ function Pin({ poste, size, upward, onHover }: PinProps & { poste: PosteState })
 		const rect = anchor.current?.getBoundingClientRect();
 		if (rect) setLeftwards(rect.left + CARD > window.innerWidth - 8);
 	});
-	const note = currentChecklist(data?.postits ?? [], Date.now(), hidden);
-	if (!note) return null;
 
 	const left = noteLines(note.text).filter((l) => l.kind === "box" && !l.done).length;
 	const enter = () => {
@@ -70,22 +86,21 @@ function Pin({ poste, size, upward, onHover }: PinProps & { poste: PosteState })
 		window.clearTimeout(timer.current);
 		timer.current = window.setTimeout(() => {
 			// Writing a question: the card stays.
-			if (document.activeElement?.closest("[data-checklist] input")) return;
+			if (anchor.current?.contains(document.activeElement) && document.activeElement?.matches("input")) return;
 			setOver(false);
 			onHover(false);
 		}, LEAVE_MS);
 	};
-	const pin = () => {
-		localStorage.setItem(PINNED_KEY, JSON.stringify(!pinned));
-		setPinned(!pinned);
+	const keep = () => {
+		const others = stored<string[]>(KEPT_KEY, []).filter((path) => path !== note.path);
+		localStorage.setItem(KEPT_KEY, JSON.stringify(kept ? others : [...others, note.path]));
+		setKept(!kept);
 	};
-	const hide = () => {
-		const next = { ...hidden, [note.path]: note.updated ?? 0 };
-		localStorage.setItem(HIDDEN_KEY, JSON.stringify(next));
-		setHidden(next);
-		setOver(false);
+	const remove = () => {
 		onHover(false);
+		setBeside(note.path, false);
 	};
+	const title = noteLines(note.text)[0]?.text ?? t("postits.checklist");
 
 	return (
 		<div
@@ -105,21 +120,23 @@ function Pin({ poste, size, upward, onHover }: PinProps & { poste: PosteState })
 				data-hit="bubble"
 				className="grid place-items-center rounded-full bg-island text-[#fbe58b] shadow-[0_0_0_1.5px_#fbe58b88]"
 				style={{ width: size, height: size }}
-				aria-label={t("postits.checklist")}
-				aria-expanded={pinned || over}
+				aria-label={title}
+				title={title}
+				aria-expanded={kept || over}
 				onClick={() => setOver(!over)}
 			>
 				<span className="flex items-center gap-0.5 text-[11px] font-bold">
 					<ListChecksIcon size={14} />
-					{left}
+					{left > 0 && left}
 				</span>
 			</button>
 			<AnimatePresence>
-				{(pinned || over) && (
+				{(kept || over) && (
 					<motion.div
 						data-hit="bubble"
 						className={cn(
-							"absolute z-40",
+							"absolute",
+							over ? "z-50" : "z-40",
 							leftwards ? "right-0" : "left-0",
 							upward ? "bottom-full pb-2" : "top-full pt-2",
 						)}
@@ -135,14 +152,11 @@ function Pin({ poste, size, upward, onHover }: PinProps & { poste: PosteState })
 								</span>
 								<button
 									type="button"
-									className={cn(
-										"grid size-6 place-items-center rounded-full hover:bg-white/10",
-										pinned && "bg-white/18",
-									)}
+									className={cn("grid size-6 place-items-center rounded-full hover:bg-white/10", kept && "bg-white/18")}
 									aria-label={t("postits.pin")}
 									title={t("postits.pin")}
-									aria-pressed={pinned}
-									onClick={pin}
+									aria-pressed={kept}
+									onClick={keep}
 								>
 									<PinIcon size={13} />
 								</button>
@@ -151,7 +165,7 @@ function Pin({ poste, size, upward, onHover }: PinProps & { poste: PosteState })
 									className="grid size-6 place-items-center rounded-full hover:bg-white/10"
 									aria-label={t("postits.hide")}
 									title={t("postits.hide")}
-									onClick={hide}
+									onClick={remove}
 								>
 									<XIcon size={13} />
 								</button>

@@ -162,7 +162,19 @@ function page({ what }: { what: string }) {
 		const text =
 			"# Boutique\n- [ ] Check the payment page\n- [x] Logo\n- [ ] **Course** [Options 101](https://example.test/a/very/long/address?x=1) · *free*";
 		const shown = note ?? { text, couleur: "jaune" };
-		return { postits: [{ path: "a.md", ...shown, sujets: ["boutique"], epingle: true, updated: Date.now() }] };
+		const other = {
+			path: "b.md",
+			text: "# Course\n- [ ] Read chapter 2",
+			couleur: "bleu",
+			sujets: ["site"],
+			epingle: false,
+		};
+		return {
+			postits: [
+				{ path: "a.md", ...shown, sujets: ["boutique"], epingle: true, updated: Date.now() },
+				{ ...other, updated: Date.now() - 1000 },
+			],
+		};
 	}
 	if (what === "workflows") {
 		return { workflows: [{ id: "digest", name: "Weekly digest", enabled: flowOn, running: false, last: null }] };

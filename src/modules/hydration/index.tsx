@@ -1,7 +1,6 @@
 import { DropletIcon } from "lucide-react";
 /** Hydration timer, reminder panel and its optional persistent countdown bubble. */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useT } from "../../core/i18n";
 import { moduleEnabled, useSetting } from "../../core/settings";
 import type { IslandModule, ModuleView } from "../../core/types";
 import { HydrationBubble } from "./components/HydrationBubble";
@@ -94,7 +93,6 @@ export const hydrationModule: IslandModule = {
 	settings: Object.values(hydrationSettings),
 	SettingsSection: HydrationSettings,
 	useView(): ModuleView {
-		const t = useT();
 		const enabled = useSetting(moduleEnabled(hydrationModule));
 		const autoStart = useSetting(hydrationSettings.autoStart);
 		const showBubble = useSetting(hydrationSettings.showBubble);
@@ -103,22 +101,11 @@ export const hydrationModule: IslandModule = {
 		const timer = useHydrationTimer(interval, snooze, autoStart, enabled);
 
 		return {
-			active: timer.due,
+			// The reminder waits in its bubble: the middle keeps the page that was there.
+			active: false,
 			priority: 65,
 			accent: "#45c4e6",
 			icon: <DropletIcon size={15} color="#45c4e6" />,
-			compact: timer.due
-				? {
-						left: (
-							<span className="flex items-center gap-2 text-[13px] font-[650]">
-								<DropletIcon size={15} color="#45c4e6" />
-								{t("hydration.titleDue")}
-							</span>
-						),
-						right: <span className="text-[12px] font-bold text-[#82ddf3]">{t("hydration.reminder")}</span>,
-						width: 265,
-					}
-				: undefined,
 			ambient: showBubble && timer.deadline ? <HydrationBubble deadline={timer.deadline} due={timer.due} /> : undefined,
 			expanded: (
 				<HydrationPanel
@@ -153,11 +140,6 @@ export const hydrationModule: IslandModule = {
 						),
 					}
 				: undefined,
-			// This changes exactly once per reminder and lets the shared controller
-			// expand the module without changing any other island interaction.
-			activityKey: timer.due ? `due:${timer.deadline}` : undefined,
-			attention: timer.due,
-			forceExpanded: timer.due,
 		};
 	},
 };

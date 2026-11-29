@@ -103,9 +103,11 @@
     send: "Enviar",
   },
   postits: {
+    putBeside: "Mostrar ao lado da ilha",
+    takeOff: "Tirar do lado da ilha",
     checklist: "Lista",
     pin: "Manter aberta",
-    hide: "Ocultar até mudar",
+    hide: "Tirar do lado da ilha",
     session: "Sessão",
     ask: "Perguntar a {session}…",
     edit: "Editar",

@@ -116,9 +116,11 @@
     send: "Send",
   },
   postits: {
+    putBeside: "Show beside the island",
+    takeOff: "Remove from beside the island",
     checklist: "Checklist",
     pin: "Keep open",
-    hide: "Hide until it changes",
+    hide: "Remove from beside the island",
     session: "Session",
     ask: "Ask {session}…",
     edit: "Edit",

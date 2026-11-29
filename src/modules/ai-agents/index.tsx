@@ -21,7 +21,6 @@ import type { IslandModule, ModuleView } from "../../core/types";
 import { antigravityAgent } from "./antigravity";
 import { claudeAgent } from "./claude";
 import { codexAgent } from "./codex";
-import { AgentCompactLeft, AgentCompactRight } from "./common/components/AgentCompact";
 import { AgentsPanel } from "./common/components/AgentsPanel";
 import { AgentsSettings } from "./common/components/AgentsSettings";
 import { sessionBubbles } from "./common/components/bubbles";
@@ -119,26 +118,10 @@ export const aiAgentsModule: IslandModule = {
 		const bubbles = sessionBubbles(approvals, sessions, now);
 
 		return {
-			active: !!hot || !!question,
-			priority: question ? PRIORITY.waiting : hot ? PRIORITY[hot.session.status] : 0,
-			// A permission to answer: opening the island goes straight to it.
-			attention: asking || !!question,
+			// What waits has its bubble: agents never take the middle of the island.
+			active: false,
+			priority: hot ? PRIORITY[hot.session.status] : 0,
 			icon: <StatusGlyph agent={hot?.agent ?? primary} status={hot?.session.status ?? "idle"} size={18} />,
-			compact: question
-				? {
-						left: (
-							<span className="pl-2 text-[13px] font-[650] whitespace-nowrap text-[#ff9f0a]">
-								{t("agents.poste.asks")}
-							</span>
-						),
-						right: <span className="max-w-40 truncate text-[12px] font-bold text-text-dim">{question.title}</span>,
-						width: 340,
-					}
-				: hot && {
-						left: <AgentCompactLeft hot={hot} busyCount={busyCount} />,
-						right: <AgentCompactRight hot={hot} />,
-						width: 340,
-					},
 			// Questions and permissions waiting: one bubble per session, answered from it.
 			alert: bubbles[0],
 			bubbles,

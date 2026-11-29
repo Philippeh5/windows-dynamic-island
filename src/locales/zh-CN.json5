@@ -112,9 +112,11 @@
     send: "发送",
   },
   postits: {
+    putBeside: "显示在岛旁",
+    takeOff: "从岛旁移除",
     checklist: "清单",
     pin: "保持打开",
-    hide: "隐藏直到更新",
+    hide: "从岛旁移除",
     session: "会话",
     ask: "向 {session} 提问…",
     edit: "编辑",

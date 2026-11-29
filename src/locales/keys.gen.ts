@@ -61,6 +61,8 @@ export type MessageKey =
 	| "hermes.unavailable"
 	| "hermes.write"
 	| "hermes.send"
+	| "postits.putBeside"
+	| "postits.takeOff"
 	| "postits.checklist"
 	| "postits.pin"
 	| "postits.hide"

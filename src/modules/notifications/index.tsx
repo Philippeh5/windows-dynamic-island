@@ -41,9 +41,8 @@ export const notificationsModule: IslandModule = {
 		const recent = !!latest && !latest.read && now - latest.receivedAt < UNREAD_WINDOW_MS;
 
 		return {
-			active: recent,
-			// An announcement from the post shows over the island for a moment.
-			activityKey: recent && latest.id < 0 ? `poste:${latest.receivedAt}` : undefined,
+			// News waits in its bubble: the middle keeps the page that was there.
+			active: false,
 			priority: 30,
 			hidden: items.length === 0,
 			accent: NOTIFICATION_BLUE,

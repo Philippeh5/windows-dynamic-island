@@ -12,7 +12,7 @@ export const agentSettings = {
 		key: "agents.peekOnWaiting.label",
 		label: "agents.peekOnWaiting.label",
 		description: "agents.peekOnWaiting.desc",
-		default: true,
+		default: false,
 	},
 	peekOnDone: {
 		key: "agents.peekOnDone.label",
@@ -23,7 +23,7 @@ export const agentSettings = {
 		key: "agents.peekOnLimitsReset.label",
 		label: "agents.peekOnLimitsReset.label",
 		description: "agents.peekOnLimitsReset.desc",
-		default: true,
+		default: false,
 	},
 } satisfies Record<string, SettingDef>;
 

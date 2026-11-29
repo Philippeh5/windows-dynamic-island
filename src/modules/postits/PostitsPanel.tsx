@@ -1,13 +1,15 @@
-import { PencilIcon } from "lucide-react";
+import { PanelRightIcon, PencilIcon } from "lucide-react";
 import { useState } from "react";
 import { Area, button, Input } from "../../components/ui/post";
 import { Empty } from "../../components/ui/text";
 import { cn } from "../../core/cn";
 import { useT } from "../../core/i18n";
 import { usePosteAction, usePostePage } from "../../core/usePostePage";
+import { setBeside, useBeside } from "./beside";
 import { noteLines } from "./checklist";
 import { plain } from "./inline";
 import { NoteText } from "./NoteText";
+import { besideNotes } from "./recent";
 
 export interface Postits {
 	postits: {
@@ -40,6 +42,7 @@ export function PostitsPanel() {
 	const [text, setText] = useState("");
 	const [subject, setSubject] = useState("");
 	const [editing, setEditing] = useState(() => draft);
+	const chosen = useBeside();
 	// Kept outside the page: the island can close while a note is being written.
 	const edit = (next: Draft | null) => {
 		draft = next;
@@ -62,6 +65,7 @@ export function PostitsPanel() {
 		}
 	};
 	const subjects = [...new Set(data.postits.flatMap((n) => n.sujets))];
+	const beside = new Set(besideNotes(data.postits, Date.now(), chosen).map((n) => n.path));
 
 	return (
 		<div className="flex h-full min-h-0 flex-col gap-2" onClick={(e) => e.stopPropagation()}>
@@ -112,6 +116,19 @@ export function PostitsPanel() {
 							className="max-h-64 overflow-y-auto rounded-[4px_4px_16px_4px] px-3.5 py-3 text-[13.5px]/[1.5] font-medium break-words text-[#17120a] shadow-[0_4px_10px_rgba(0,0,0,0.25)] [scrollbar-width:thin]"
 							style={{ background: PAPER[note.couleur ?? ""] ?? PAPER.jaune }}
 						>
+							<button
+								type="button"
+								className={cn(
+									"float-right -mt-1 -mr-1.5 ml-1.5 grid size-6 place-items-center rounded-full text-[#17120a] hover:bg-black/10",
+									beside.has(note.path) ? "bg-black/18" : "opacity-60 hover:opacity-100",
+								)}
+								aria-label={`${t(beside.has(note.path) ? "postits.takeOff" : "postits.putBeside")}: ${noteTitle(note.text)}`}
+								title={t(beside.has(note.path) ? "postits.takeOff" : "postits.putBeside")}
+								aria-pressed={beside.has(note.path)}
+								onClick={() => setBeside(note.path, !beside.has(note.path))}
+							>
+								<PanelRightIcon size={13} />
+							</button>
 							{!note.cut && (
 								<button
 									type="button"

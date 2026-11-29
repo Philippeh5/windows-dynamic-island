@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { aboutNote, currentChecklist, type Postit, RECENT_MS } from "./recent";
+import { aboutNote, besideNotes, type Postit, RECENT_MS } from "./recent";
 
 const note = (path: string, text: string, updated: number, epingle = false): Postit => ({
 	path,
@@ -11,7 +11,7 @@ const note = (path: string, text: string, updated: number, epingle = false): Pos
 
 describe("the checklist beside the island", () => {
 	const now = RECENT_MS * 10;
-	test("the latest one with something left", () => {
+	test("by itself, only the latest checklist with something left", () => {
 		const notes = [
 			note("old", "- [ ] a", now - 2 * RECENT_MS),
 			note("done", "- [x] a", now),
@@ -19,16 +19,15 @@ describe("the checklist beside the island", () => {
 			note("a", "- [ ] a", now - 2000),
 			note("b", "- [x] a\n- [ ] b", now - 1000),
 		];
-		expect(currentChecklist(notes, now)?.path).toBe("b");
-		expect(currentChecklist(notes, now, { b: now - 1000 })?.path).toBe("a");
+		expect(besideNotes(notes, now).map((n) => n.path)).toEqual(["b"]);
 	});
-	test("a pinned note stays however old, a hidden one returns when it changes", () => {
-		const pinned = note("p", "- [ ] a", 5, true);
-		expect(currentChecklist([pinned], now)?.path).toBe("p");
-		expect(currentChecklist([pinned], now, { p: 5 })).toBeNull();
-		expect(currentChecklist([{ ...pinned, updated: 6 }], now, { p: 5 })?.path).toBe("p");
+	test("notes are put there or taken off by hand, several at once", () => {
+		const notes = [note("plain", "hello", 0), note("a", "- [ ] a", now), note("b", "- [ ] b", now - 1)];
+		const paths = (chosen: Record<string, boolean>) => besideNotes(notes, now, chosen).map((n) => n.path);
+		expect(paths({ plain: true, b: true })).toEqual(["plain", "a", "b"]);
+		expect(paths({ a: false })).toEqual([]);
+		expect(paths({ a: false, plain: true })).toEqual(["plain"]);
 	});
-
 	test("a subject finds its project's session", () => {
 		const sessions = [{ title: "claude · BlastWin" }, { title: "claude · paseo-lab" }];
 		expect(aboutNote({ ...note("p", "", 0), sujets: ["Paseo Lab"] }, sessions)).toEqual([sessions[1]]);
