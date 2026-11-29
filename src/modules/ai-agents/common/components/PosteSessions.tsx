@@ -5,6 +5,7 @@ import { command, providerAction } from "../../../../core/bridge";
 import { cn } from "../../../../core/cn";
 import { useT } from "../../../../core/i18n";
 import { useIsland } from "../../../../core/island";
+import { atBottom, poll } from "../../../../core/poll";
 import { POSTE_PROVIDER, type PosteSession, type PosteState } from "../../../../core/poste";
 import { posteOffline } from "../../../../core/posteData";
 import { NewSession } from "./NewSession";
@@ -93,15 +94,16 @@ function SessionDetail({ session, offline }: { session: PosteSession; offline: b
 			providerAction<{ lines: string[] }>(POSTE_PROVIDER, "screen", target)
 				.then((r) => live && setLines(r?.lines ?? []))
 				.catch((e) => live && setNote(String(e)));
-		read();
-		const id = window.setInterval(read, 4000);
+		const stop = poll(read, 4000);
 		return () => {
 			live = false;
-			window.clearInterval(id);
+			stop();
 		};
 	}, [key, showScreen]);
+	// Down to the newest line, unless reading further up.
+	const follow = useRef(true);
 	useEffect(() => {
-		if (lines && screen.current) screen.current.scrollTop = screen.current.scrollHeight;
+		if (lines && follow.current && screen.current) screen.current.scrollTop = screen.current.scrollHeight;
 	}, [lines]);
 
 	const send = async () => {
@@ -128,7 +130,10 @@ function SessionDetail({ session, offline }: { session: PosteSession; offline: b
 					type="button"
 					className="self-start rounded-lg bg-white/6 px-2.5 py-1 text-[11.5px] font-[650] text-text-dim hover:bg-white/10"
 					aria-expanded={showScreen}
-					onClick={() => setShowScreen(!showScreen)}
+					onClick={() => {
+						follow.current = true;
+						setShowScreen(!showScreen);
+					}}
 				>
 					{t(showScreen ? "agents.poste.hideScreen" : "agents.poste.showScreen")}
 				</button>
@@ -138,6 +143,9 @@ function SessionDetail({ session, offline }: { session: PosteSession; offline: b
 					ref={screen}
 					className="max-h-32 overflow-auto rounded-lg bg-white/5 p-2 font-mono text-[10.5px]/snug whitespace-pre-wrap text-text-dim"
 					data-scroll
+					onScroll={(e) => {
+						follow.current = atBottom(e.currentTarget);
+					}}
 				>
 					{lines === null ? "…" : lines.join("\n")}
 				</pre>

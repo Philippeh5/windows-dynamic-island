@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { providerAction } from "./bridge";
+import { poll } from "./poll";
 import { POSTE_PROVIDER } from "./poste";
 
 /** The last copy of each page, kept for the closed island and the next visit. */
 const cache = new Map<string, unknown>();
+/** Reads of each page, numbered: an older answer arriving late is dropped. */
+const asked = new Map<string, number>();
+const shown = new Map<string, number>();
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
 	listeners.add(listener);
@@ -20,22 +24,22 @@ export function usePostePage<T>(what: string, everyMs: number, id = "") {
 	const data = useCachedPage<T>(what, id);
 	const [error, setError] = useState("");
 
-	const refresh = useCallback(
-		() =>
-			providerAction<T>(POSTE_PROVIDER, "fetch", { what, id })
-				.then((page) => {
-					cache.set(`${what}/${id}`, page);
-					for (const listener of listeners) listener();
-					setError("");
-				})
-				.catch((e) => setError(String(e))),
-		[what, id],
-	);
-	useEffect(() => {
-		refresh();
-		const timer = window.setInterval(refresh, everyMs);
-		return () => window.clearInterval(timer);
-	}, [refresh, everyMs]);
+	const refresh = useCallback(() => {
+		const key = `${what}/${id}`;
+		const turn = (asked.get(key) ?? 0) + 1;
+		asked.set(key, turn);
+		return providerAction<T>(POSTE_PROVIDER, "fetch", { what, id })
+			.then((page) => {
+				// A refresh asked after an action can answer before the read that was already under way.
+				if (turn < (shown.get(key) ?? 0)) return;
+				shown.set(key, turn);
+				cache.set(key, page);
+				for (const listener of listeners) listener();
+				setError("");
+			})
+			.catch((e) => setError(String(e)));
+	}, [what, id]);
+	useEffect(() => poll(refresh, everyMs), [refresh, everyMs]);
 
 	return { data, error, refresh };
 }

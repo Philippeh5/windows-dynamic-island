@@ -162,6 +162,25 @@ const notes: Record<string, { text: string; couleur: string }> = {
 	"b.md": { text: "# Course\n- [ ] Read chapter 2", couleur: "bleu" },
 };
 
+/** `?live=5000`: a long conversation that grows, each read answering after that many milliseconds. */
+const live = new URLSearchParams(location.search).get("live");
+let reads = 0;
+let reading = 0;
+
+function liveScreen(terminal: boolean) {
+	const n = ++reads;
+	const together = ++reading;
+	const lines = Array.from({ length: 30 + n }, (_, i) => `Line ${i + 1}`);
+	lines.push(`Read ${n}, ${together} at once`);
+	const screen = terminal ? { lines } : { messages: lines.map((text) => ({ role: "assistant", text })) };
+	return new Promise((resolve) =>
+		setTimeout(() => {
+			reading--;
+			resolve(screen);
+		}, Number(live)),
+	);
+}
+
 /** The pages the island reads from the post while they are open. */
 function page({ what }: { what: string }) {
 	if (what === "hermes") return { available: true, busy: false, error: null, messages: [...thread] };
@@ -271,16 +290,18 @@ export const poste = defineMock({
 			deleteTask: (payload) => drop(payload),
 			answer: () => state.set((s) => ({ ...s, approvals: (s.approvals ?? []).slice(1) })),
 			send: () => ({ sent: true }),
-			screen: (payload) =>
-				(payload as { terminal: boolean }).terminal
-					? { lines: ["⏺ Done.", "> "] }
-					: {
-							messages: [
-								{ role: "user", text: "Add a dark theme to the shop" },
-								{ role: "tool", text: "Read, Edit" },
-								{ role: "assistant", text: "Done: the theme follows the system setting. Shall I add a toggle?" },
-							],
-						},
+			screen: (payload) => {
+				const { terminal } = payload as { terminal: boolean };
+				if (live !== null) return liveScreen(terminal);
+				if (terminal) return { lines: ["⏺ Done.", "> "] };
+				return {
+					messages: [
+						{ role: "user", text: "Add a dark theme to the shop" },
+						{ role: "tool", text: "Read, Edit" },
+						{ role: "assistant", text: "Done: the theme follows the system setting. Shall I add a toggle?" },
+					],
+				};
+			},
 			fetch: (payload) => page(payload as { what: string }),
 			say: (payload) => {
 				thread.push({ role: "user", text: (payload as { text: string }).text }, { role: "assistant", text: "Noted." });

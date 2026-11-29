@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { providerAction } from "../../../../core/bridge";
 import { cn } from "../../../../core/cn";
 import { useT } from "../../../../core/i18n";
+import { atBottom, poll } from "../../../../core/poll";
 import { POSTE_PROVIDER, type PosteMessage, type PosteSession } from "../../../../core/poste";
 
 const READ_EVERY_MS = 3000;
@@ -29,23 +30,30 @@ export function SessionThread({ session, onRead }: { session: PosteSession; onRe
 					setError("");
 				})
 				.catch((e) => live && setError(String(e)));
-		read();
-		const timer = window.setInterval(read, READ_EVERY_MS);
+		const stop = poll(read, READ_EVERY_MS);
 		return () => {
 			live = false;
-			window.clearInterval(timer);
+			stop();
 		};
 	}, [host, id, terminal]);
 
-	// Follows the conversation: down to the newest message when one arrives.
+	// Follows the conversation: down to the newest message when one arrives, unless reading further up.
+	const follow = useRef(true);
 	const last = messages?.at(-1)?.text;
 	useEffect(() => {
-		if (last !== undefined && box.current) box.current.scrollTop = box.current.scrollHeight;
+		if (last !== undefined && follow.current && box.current) box.current.scrollTop = box.current.scrollHeight;
 	}, [last]);
 
 	if (terminal && !messages) return null;
 	return (
-		<div ref={box} className="flex max-h-64 flex-col gap-1.5 overflow-y-auto" data-scroll>
+		<div
+			ref={box}
+			className="flex max-h-64 flex-col gap-1.5 overflow-y-auto"
+			data-scroll
+			onScroll={(e) => {
+				follow.current = atBottom(e.currentTarget);
+			}}
+		>
 			{messages?.map((m, i) =>
 				m.role === "tool" ? (
 					// biome-ignore lint/suspicious/noArrayIndexKey: the thread only grows
