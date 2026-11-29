@@ -67,7 +67,20 @@ function Pin({ note, refresh, poste, size, upward, onHover }: PinProps & Shown) 
 	const [kept, setKept] = useState(() => stored<string[]>(KEPT_KEY, []).includes(note.path));
 	const [over, setOver] = useState(false);
 	const timer = useRef<number | undefined>(undefined);
-	useEffect(() => () => window.clearTimeout(timer.current), []);
+	const pointer = useRef(false);
+	const held = useRef(false);
+	const hold = (on: boolean) => {
+		held.current = on;
+		onHover(on);
+	};
+	// The bubble can go away under the pointer (last box ticked): no leave is sent then.
+	useEffect(
+		() => () => {
+			window.clearTimeout(timer.current);
+			if (held.current) onHover(false);
+		},
+		[onHover],
+	);
 	const anchor = useRef<HTMLDivElement>(null);
 	// Near the right edge of the screen, the card opens towards the left.
 	const [leftwards, setLeftwards] = useState(false);
@@ -78,18 +91,24 @@ function Pin({ note, refresh, poste, size, upward, onHover }: PinProps & Shown) 
 
 	const left = noteLines(note.text).filter((l) => l.kind === "box" && !l.done).length;
 	const enter = () => {
+		pointer.current = true;
 		window.clearTimeout(timer.current);
-		onHover(true);
+		hold(true);
 		setOver(true);
 	};
-	const leave = () => {
+	const close = () => {
 		window.clearTimeout(timer.current);
 		timer.current = window.setTimeout(() => {
-			// Writing a question: the card stays.
-			if (anchor.current?.contains(document.activeElement) && document.activeElement?.matches("input")) return;
+			// Writing a question: the card stays, as long as the window has the keyboard.
+			const active = document.activeElement;
+			if (document.hasFocus() && anchor.current?.contains(active) && active?.matches("input")) return;
 			setOver(false);
-			onHover(false);
+			hold(false);
 		}, LEAVE_MS);
+	};
+	const leave = () => {
+		pointer.current = false;
+		close();
 	};
 	const keep = () => {
 		const others = stored<string[]>(KEPT_KEY, []).filter((path) => path !== note.path);
@@ -97,7 +116,7 @@ function Pin({ note, refresh, poste, size, upward, onHover }: PinProps & Shown) 
 		setKept(!kept);
 	};
 	const remove = () => {
-		onHover(false);
+		hold(false);
 		setBeside(note.path, false);
 	};
 	const title = noteLines(note.text)[0]?.text ?? t("postits.checklist");
@@ -110,6 +129,10 @@ function Pin({ note, refresh, poste, size, upward, onHover }: PinProps & Shown) 
 			data-no-drag
 			onPointerEnter={enter}
 			onPointerLeave={leave}
+			// Leaving the field with the pointer already gone: nothing else would close the card.
+			onBlur={(e) => {
+				if (!pointer.current && !e.currentTarget.contains(e.relatedTarget)) close();
+			}}
 			onClick={(e) => e.stopPropagation()}
 			onKeyDown={(e) => e.stopPropagation()}
 			onPointerDown={(e) => e.stopPropagation()}

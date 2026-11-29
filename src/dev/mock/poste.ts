@@ -153,26 +153,23 @@ const drop = (payload: unknown) => {
 let count = 0;
 const thread = [{ role: "assistant", text: "Hello, I am here." }];
 let flowOn = true;
-let note: { text: string; couleur: string } | null = null;
+/** The checklists of the board, by path: ticking a box changes them. */
+const notes: Record<string, { text: string; couleur: string }> = {
+	"a.md": {
+		text: "# Boutique\n- [ ] Check the payment page\n- [x] Logo\n- [ ] **Course** [Options 101](https://example.test/a/very/long/address?x=1) · *free*",
+		couleur: "jaune",
+	},
+	"b.md": { text: "# Course\n- [ ] Read chapter 2", couleur: "bleu" },
+};
 
 /** The pages the island reads from the post while they are open. */
 function page({ what }: { what: string }) {
 	if (what === "hermes") return { available: true, busy: false, error: null, messages: [...thread] };
 	if (what === "postits") {
-		const text =
-			"# Boutique\n- [ ] Check the payment page\n- [x] Logo\n- [ ] **Course** [Options 101](https://example.test/a/very/long/address?x=1) · *free*";
-		const shown = note ?? { text, couleur: "jaune" };
-		const other = {
-			path: "b.md",
-			text: "# Course\n- [ ] Read chapter 2",
-			couleur: "bleu",
-			sujets: ["site"],
-			epingle: false,
-		};
 		return {
 			postits: [
-				{ path: "a.md", ...shown, sujets: ["boutique"], epingle: true, updated: Date.now() },
-				{ ...other, updated: Date.now() - 1000 },
+				{ path: "a.md", ...notes["a.md"], sujets: ["boutique"], epingle: true, updated: Date.now() },
+				{ path: "b.md", ...notes["b.md"], sujets: ["site"], epingle: false, updated: Date.now() - 1000 },
 			],
 		};
 	}
@@ -284,10 +281,16 @@ export const poste = defineMock({
 				return { accepted: true };
 			},
 			postit: () => null,
-			checkPostit: () => null,
+			checkPostit: (payload) => {
+				const p = payload as { path: string; index: number; done: boolean };
+				let box = -1;
+				notes[p.path].text = notes[p.path].text.replace(/^- \[[ x]\]/gm, (mark) =>
+					++box === p.index ? `- [${p.done ? "x" : " "}]` : mark,
+				);
+			},
 			editPostit: (payload) => {
 				const p = payload as { text: string; color: string };
-				note = { text: p.text, couleur: p.color };
+				notes["a.md"] = { text: p.text, couleur: p.color };
 			},
 			toggleFlow: () => {
 				flowOn = !flowOn;
