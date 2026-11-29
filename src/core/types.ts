@@ -44,6 +44,8 @@ export interface ModuleView {
 	 * seconds, e.g. a new notification. `undefined` never does.
 	 */
 	activityKey?: string;
+	/** Its news comes and goes: the closed island never stays on this page afterwards. */
+	passing?: boolean;
 	/** How long that news stays in the closed island (default `NEWS_DURATION`). */
 	activityMs?: number;
 	/**

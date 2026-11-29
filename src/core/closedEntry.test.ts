@@ -23,4 +23,11 @@ describe("closedEntry", () => {
 		expect(closedEntry(all, agents, null)).toBe(agents);
 		expect(closedEntry(all, agents, "removed", "also-removed")).toBe(agents);
 	});
+
+	test("a passing page (a copy) shows its news, then leaves", () => {
+		const copy = { module: { id: "clipboard" }, view: { priority: 75, passing: true } } as ModuleEntry;
+		const entries = [...all, copy];
+		expect(closedEntry(entries, agents, "monitor", "clipboard")).toBe(copy);
+		expect(closedEntry(entries, monitor, "clipboard")).toBe(monitor);
+	});
 });

@@ -72,6 +72,7 @@ export const clipboardModule: IslandModule = {
 					? `copy:${latest.id}:${latest.copiedAt}`
 					: undefined,
 			activityMs: COPY_SHOWN_MS,
+			passing: true,
 		};
 	},
 };

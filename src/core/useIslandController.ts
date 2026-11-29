@@ -78,7 +78,8 @@ export function useIslandController(modules: IslandModule[]) {
 	const tabs = tabBar(entries, settings, focusedId);
 
 	// Remember the page being looked at.
-	const looking = mode === "expanded" && focusedId && focusedId !== LAUNCHER ? focusedId : null;
+	const looking =
+		mode === "expanded" && focusedId && focusedId !== LAUNCHER && !focused?.view.passing ? focusedId : null;
 	useEffect(() => {
 		if (looking) setSetting(LAST_TAB_KEY, looking);
 	}, [looking]);

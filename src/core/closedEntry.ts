@@ -12,5 +12,6 @@ export function closedEntry(
 	newsId: string | null = null,
 ) {
 	const find = (id: string | null) => entries.find((e) => e.module.id === id);
-	return find(newsId) ?? find(lastTab) ?? primary;
+	const last = find(lastTab);
+	return find(newsId) ?? (last?.view.passing ? undefined : last) ?? primary;
 }
